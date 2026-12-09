@@ -1482,7 +1482,10 @@ function rHook(q, body) {
   bar.appendChild(fill);
   card.appendChild(ey); card.appendChild(txt); card.appendChild(bar);
   body.appendChild(card);
-  const btn = mkBtn(body, 'Reading…', false, () => { SFX.tap(); advance(); });
+  const btn = document.createElement('button');
+  btn.className = 'ls-act'; btn.textContent = 'Reading…';
+  btn.addEventListener('click', () => { if (!btn.classList.contains('ready')) return; SFX.tap(); advance(); });
+  body.appendChild(btn);
   const DELAY = 2500;
   setTimeout(() => { fill.style.transitionDuration = DELAY + 'ms'; fill.style.width = '100%'; }, 60);
   setTimeout(() => { btn.classList.add('ready'); btn.textContent = 'Got it →'; }, DELAY);
