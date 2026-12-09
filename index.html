@@ -844,11 +844,11 @@ html, body {
 <!-- ════ LESSON ════ -->
 <div class="scr" id="s-lesson">
   <div class="ls-hdr">
-    <button class="ls-close" id="ls-close">X</button>
+    <button class="ls-close" id="ls-close">✕</button>
     <div class="ls-prog">
       <div class="ls-track"><div class="ls-fill" id="ls-fill"></div></div>
     </div>
-    <div class="ls-streak">🔥<span id="ls-strn">0</span></div>
+    <div class="ls-streak">Q <span id="ls-qctr">-</span></div>
     <div class="ls-hearts" id="ls-hearts"></div>
     <div class="ls-xp">XP <span id="ls-xpn">0</span></div>
   </div>
@@ -971,7 +971,7 @@ function showFB(ok, explain, correctLabel) {
   } else {
     expEl.textContent = explain;
   }
-  document.getElementById('fb-orb').textContent = ok ? 'OK' : 'X';
+  document.getElementById('fb-orb').textContent = ok ? '✓' : '✗';
   haptic(ok ? 'ok' : 'no');
   void fbEl.offsetWidth;
   fbEl.classList.add('up');
@@ -1366,7 +1366,7 @@ function startLesson(idx) {
   G.li = idx; G.qi = 0; G.lxp = 0; G.ans = false; G.hearts = MAX_HEARTS;
   hideFB();
   document.getElementById('ls-xpn').textContent = '0';
-  document.getElementById('ls-strn').textContent = G.str;
+  document.getElementById('ls-qctr').textContent = '1/' + LD().qs.filter(q=>q.t!=='hook'&&q.t!=='sum').length;
   document.getElementById('ls-fill').style.width = '0%';
   document.getElementById('gameover').classList.remove('show');
   renderHearts();
@@ -1387,6 +1387,15 @@ function renderQ() {
   const pct = G.qi / tot * 100;
   document.getElementById('ls-fill').style.width = pct + '%';
   G.ans = false;
+
+  // update question counter (only count interactive questions)
+  if (q.t !== 'hook' && q.t !== 'sum') {
+    const interactiveQs = LD().qs.filter(q=>q.t!=='hook'&&q.t!=='sum');
+    const interactiveIdx = LD().qs.slice(0, G.qi).filter(q=>q.t!=='hook'&&q.t!=='sum').length + 1;
+    document.getElementById('ls-qctr').textContent = interactiveIdx + '/' + interactiveQs.length;
+  } else {
+    document.getElementById('ls-qctr').textContent = q.t === 'sum' ? '✓' : '—';
+  }
 
   const body = document.getElementById('ls-body');
   body.innerHTML = '<div class="ls-spacer"></div>';
@@ -1444,10 +1453,10 @@ function rHook(q, body) {
   bar.appendChild(fill);
   card.appendChild(ey); card.appendChild(txt); card.appendChild(bar);
   body.appendChild(card);
-  const btn = mkBtn(body, 'Continue', false, () => { SFX.tap(); advance(); });
+  const btn = mkBtn(body, 'Reading…', false, () => { SFX.tap(); advance(); });
   const DELAY = 2500;
   setTimeout(() => { fill.style.transitionDuration = DELAY + 'ms'; fill.style.width = '100%'; }, 60);
-  setTimeout(() => { btn.classList.add('ready'); }, DELAY);
+  setTimeout(() => { btn.classList.add('ready'); btn.textContent = 'Got it →'; }, DELAY);
 }
 
 /* ── MULTIPLE CHOICE ── */
