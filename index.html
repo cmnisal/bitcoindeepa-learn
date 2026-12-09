@@ -962,10 +962,15 @@ function show(id, dir='forward') {
 
 /* ═══════ FEEDBACK ═══════ */
 const fbEl = document.getElementById('fb');
-function showFB(ok, explain) {
+function showFB(ok, explain, correctLabel) {
   fbEl.className = 'fb-sheet ' + (ok ? 'ok' : 'no');
   document.getElementById('fb-verd').textContent = ok ? 'Correct!' : 'Not quite';
-  document.getElementById('fb-exp').textContent = explain;
+  const expEl = document.getElementById('fb-exp');
+  if (!ok && correctLabel) {
+    expEl.innerHTML = '<strong style="color:#fff;display:block;margin-bottom:6px">✓ ' + correctLabel + '</strong>' + explain;
+  } else {
+    expEl.textContent = explain;
+  }
   document.getElementById('fb-orb').textContent = ok ? 'OK' : 'X';
   haptic(ok ? 'ok' : 'no');
   void fbEl.offsetWidth;
@@ -1161,7 +1166,7 @@ const LESSONS = [
     },
     {
       t: 'fill', q: 'A standard Bitcoin seed phrase contains ___ words.',
-      ph: '12 or 24', a: '12',
+      ph: '12 or 24', a: '12', alt: ['24'],
       ex: 'Standard seed phrases are 12 or 24 words. Write them on paper and store securely offline. Never photograph, type, or store digitally.',
     },
     {
@@ -1418,7 +1423,14 @@ function scored(el, ok) {
     SFX.no();
     loseHeart();
   }
-  setTimeout(() => showFB(ok, Q().ex), 70);
+  const q2 = Q();
+  let correctLabel = null;
+  if (!ok) {
+    if (q2.t === 'mc' && q2.os && q2.c !== undefined) correctLabel = q2.os[q2.c].l;
+    else if (q2.t === 'tf') correctLabel = q2.a ? 'TRUE' : 'FALSE';
+    else if (q2.t === 'tap' || q2.t === 'fill') correctLabel = q2.a || q2.c;
+  }
+  setTimeout(() => showFB(ok, q2.ex, correctLabel), 70);
 }
 
 /* ── HOOK ── */
@@ -1503,7 +1515,8 @@ function rFill(q, body) {
 
   const btn = mkBtn(body, 'Check', false, () => {
     if (G.ans) return; G.ans = true;
-    const ok = inp.value.trim().toLowerCase() === q.a.toLowerCase();
+    const val = inp.value.trim().toLowerCase();
+    const ok = val === q.a.toLowerCase() || (q.alt || []).some(a => val === a.toLowerCase());
     inp.className = 'fill-inp ' + (ok ? 'correct' : 'wrong');
     if (!ok) setTimeout(() => { inp.value = q.a; }, 500);
     inp.disabled = true; btn.remove();
@@ -1540,6 +1553,12 @@ function rTap(q, body) {
 
 /* ── SUMMARY ── */
 function rSum(q, body) {
+  const lessonNum = G.li + 1;
+  const totalLessons = LESSONS.length;
+  const prog = document.createElement('div');
+  prog.style.cssText = 'width:100%;text-align:center;font:700 11px var(--bf);color:var(--t3);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:16px';
+  prog.textContent = `Lesson ${lessonNum} of ${totalLessons} complete`;
+  body.appendChild(prog);
   const card = document.createElement('div'); card.className = 'sum-card';
   card.innerHTML = `
     <div class="sum-orb">${q.icon}</div>
