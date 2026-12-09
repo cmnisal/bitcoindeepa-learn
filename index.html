@@ -287,6 +287,18 @@ html, body {
   box-shadow: 0 6px 0 var(--btc-dk), 0 0 0 6px rgba(247,147,26,.18);
   animation: np 2.5s ease-in-out infinite;
 }
+.path-node.active::before {
+  content: '▶ START HERE';
+  position: absolute;
+  top: -26px;
+  left: 50%;
+  transform: translateX(-50%);
+  font: 700 9px var(--bf);
+  color: var(--btc);
+  letter-spacing: 1.5px;
+  white-space: nowrap;
+  opacity: .85;
+}
 @keyframes np {
   0%,100% { box-shadow: 0 6px 0 var(--btc-dk), 0 0 0 6px rgba(247,147,26,.18); }
   50%      { box-shadow: 0 6px 0 var(--btc-dk), 0 0 0 16px rgba(247,147,26,0); }
@@ -924,9 +936,9 @@ const SFX = {
 );
 
 /* ═══════ XP FLOAT ═══════ */
-function floatXP(el) {
+function floatXP(el, pts) {
   const f = document.createElement('div');
-  f.className = 'xpfl'; f.textContent = '+10 XP';
+  f.className = 'xpfl'; f.textContent = '+' + (pts||10) + ' XP';
   const r = el.getBoundingClientRect();
   f.style.cssText = `top:${r.top-8}px;left:${r.left+r.width/2-28}px`;
   document.body.appendChild(f);
@@ -949,7 +961,19 @@ function confetti() {
 }
 
 /* ═══════ PERSIST ═══════ */
-function save() { localStorage.setItem('bd6', JSON.stringify({xp:G.xp,str:G.str,done:G.done})); }
+function save() {
+  const today = new Date().toDateString();
+  const d = JSON.parse(localStorage.getItem('bd6')||'{}');
+  const lastDay = d.lastDay || '';
+  let str = G.str;
+  if (lastDay !== today) {
+    // first lesson completion today — increment daily streak
+    const yesterday = new Date(Date.now()-86400000).toDateString();
+    str = (lastDay === yesterday) ? G.str : 1;
+  }
+  G.str = str;
+  localStorage.setItem('bd6', JSON.stringify({xp:G.xp,str:G.str,done:G.done,lastDay:today}));
+}
 function load() { const d=JSON.parse(localStorage.getItem('bd6')||'{}'); G.xp=d.xp||0; G.str=d.str||0; G.done=d.done||[]; }
 
 /* ═══════ SCREENS ═══════ */
@@ -1363,7 +1387,7 @@ function loseHeart() {
 }
 
 function startLesson(idx) {
-  G.li = idx; G.qi = 0; G.lxp = 0; G.ans = false; G.hearts = MAX_HEARTS;
+  G.li = idx; G.qi = 0; G.lxp = 0; G.ans = false; G.hearts = MAX_HEARTS; G._streak = 0;
   hideFB();
   document.getElementById('ls-xpn').textContent = '0';
   document.getElementById('ls-qctr').textContent = '1/' + LD().qs.filter(x=>x.t!=='hook'&&x.t!=='sum').length;
@@ -1422,14 +1446,19 @@ function mkBtn(body, txt, ready, cb) {
 }
 function scored(el, ok) {
   if (ok) {
-    SFX.ok(); floatXP(el);
-    G.lxp += 10;
+    // streak bonus: +12 XP after 3 consecutive correct, else +10
+    const pts = (G._streak && G._streak >= 2) ? 12 : 10;
+    if (!G._streak) G._streak = 0;
+    G._streak++;
+    SFX.ok(); floatXP(el, pts);
+    G.lxp += pts;
     const xpEl = document.getElementById('ls-xpn');
     xpEl.textContent = G.lxp;
     xpEl.style.animation = 'none'; void xpEl.offsetWidth;
     xpEl.style.animation = 'xp-bump .3s cubic-bezier(.34,1.56,.64,1)';
   } else {
     SFX.no();
+    G._streak = 0;
     loseHeart();
   }
   const q2 = Q();
