@@ -1366,7 +1366,7 @@ function startLesson(idx) {
   G.li = idx; G.qi = 0; G.lxp = 0; G.ans = false; G.hearts = MAX_HEARTS;
   hideFB();
   document.getElementById('ls-xpn').textContent = '0';
-  document.getElementById('ls-qctr').textContent = '1/' + LD().qs.filter(q=>q.t!=='hook'&&q.t!=='sum').length;
+  document.getElementById('ls-qctr').textContent = '1/' + LD().qs.filter(x=>x.t!=='hook'&&x.t!=='sum').length;
   document.getElementById('ls-fill').style.width = '0%';
   document.getElementById('gameover').classList.remove('show');
   renderHearts();
@@ -1390,8 +1390,8 @@ function renderQ() {
 
   // update question counter (only count interactive questions)
   if (q.t !== 'hook' && q.t !== 'sum') {
-    const interactiveQs = LD().qs.filter(q=>q.t!=='hook'&&q.t!=='sum');
-    const interactiveIdx = LD().qs.slice(0, G.qi).filter(q=>q.t!=='hook'&&q.t!=='sum').length + 1;
+    const interactiveQs = LD().qs.filter(x=>x.t!=='hook'&&x.t!=='sum');
+    const interactiveIdx = LD().qs.slice(0, G.qi).filter(x=>x.t!=='hook'&&x.t!=='sum').length + 1;
     document.getElementById('ls-qctr').textContent = interactiveIdx + '/' + interactiveQs.length;
   } else {
     document.getElementById('ls-qctr').textContent = q.t === 'sum' ? '✓' : '—';
