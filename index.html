@@ -1537,9 +1537,9 @@ function mkBtn(body, txt, ready, cb) {
 function scored(el, ok) {
   if (ok) {
     // streak bonus: +12 XP after 3 consecutive correct, else +10
-    const pts = (G._streak && G._streak >= 2) ? 12 : 10;
     if (!G._streak) G._streak = 0;
     G._streak++;
+    const pts = G._streak >= 3 ? 12 : 10;
     SFX.ok(); floatXP(el, pts);
     G.lxp += pts;
     const xpEl = document.getElementById('ls-xpn');
@@ -1555,8 +1555,9 @@ function scored(el, ok) {
   let correctLabel = null;
   if (!ok) {
     if (q2.t === 'mc' && q2.os && q2.c !== undefined) correctLabel = q2.os[q2.c].l;
-    else if (q2.t === 'tf') correctLabel = q2.a ? 'TRUE' : 'FALSE';
-    else if (q2.t === 'tap' || q2.t === 'fill') correctLabel = q2.a || q2.c;
+    else if (q2.t === 'tf') correctLabel = q2.a === true ? 'TRUE' : 'FALSE';
+    else if (q2.t === 'tap') correctLabel = q2.c;
+    else if (q2.t === 'fill') correctLabel = q2.a;
   }
   setTimeout(() => showFB(ok, q2.ex, correctLabel), 70);
 }
@@ -1576,7 +1577,7 @@ function rHook(q, body) {
   btn.className = 'ls-act'; btn.textContent = 'Reading…';
   btn.addEventListener('click', () => { if (!btn.classList.contains('ready')) return; SFX.tap(); advance(); });
   body.appendChild(btn);
-  const DELAY = 1500;
+  const DELAY = 3000;
   setTimeout(() => { fill.style.transitionDuration = DELAY + 'ms'; fill.style.width = '100%'; }, 60);
   setTimeout(() => { btn.classList.add('ready'); btn.textContent = 'Got it →'; }, DELAY);
 }
