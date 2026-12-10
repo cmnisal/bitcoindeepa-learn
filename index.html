@@ -595,6 +595,45 @@ html, body {
 .hook-txt { font: 400 17px/1.75 var(--bf); color: var(--text); }
 .hook-txt strong { font-weight: 700; color: var(--btc); }
 
+/* ── ONBOARD CONFIRM ── */
+.ob-confirm {
+  position: fixed; inset: 0; z-index: 200;
+  background: var(--bg);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 20px; padding: 40px 32px;
+  opacity: 0; pointer-events: none;
+  transition: opacity .25s;
+}
+.ob-confirm.show { opacity: 1; pointer-events: all; }
+.ob-confirm-orb {
+  width: 72px; height: 72px; border-radius: 50%;
+  background: var(--btc);
+  display: flex; align-items: center; justify-content: center;
+  font: 700 26px var(--hf); color: #000;
+  box-shadow: 0 0 48px rgba(247,147,26,.55);
+  animation: ob-pop .5s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes ob-pop { from{opacity:0;transform:scale(.3)} to{opacity:1;transform:scale(1)} }
+.ob-confirm-title {
+  font: italic 700 28px var(--hf);
+  color: var(--text); text-align: center;
+}
+.ob-confirm-sub {
+  font: 400 15px/1.6 var(--bf);
+  color: var(--t2); text-align: center; max-width: 280px;
+}
+.ob-confirm-btn {
+  width: 100%; max-width: 320px; padding: 20px;
+  background: var(--btc); color: #000;
+  font: 700 17px var(--hf);
+  border: none; border-radius: var(--r);
+  cursor: pointer; box-shadow: 0 6px 0 var(--btc-dk);
+  -webkit-appearance: none;
+  transition: all .1s;
+}
+.ob-confirm-btn:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--btc-dk); }
+
 /* ── SUMMARY CARD ── */
 .sum-card {
   width: 100%;
@@ -663,7 +702,14 @@ html, body {
   font: 700 15px var(--hf);
 }
 .fb-sheet.ok .fb-orb { background: var(--ok); color: #000; animation: fb-bounce .6s ease-in-out infinite alternate; }
-.fb-sheet.no .fb-orb { background: var(--s3); color: var(--t2); }
+.fb-sheet.no .fb-orb { background: var(--no); color: #fff; animation: orb-shake .5s ease; }
+@keyframes orb-shake {
+  0%,100%{transform:rotate(0)}
+  20%{transform:rotate(-12deg) scale(1.15)}
+  40%{transform:rotate(12deg) scale(1.15)}
+  60%{transform:rotate(-8deg)}
+  80%{transform:rotate(8deg)}
+}
 @keyframes fb-bounce { from{transform:translateY(0)} to{transform:translateY(-6px)} }
 
 .fb-body { flex: 1; }
@@ -673,6 +719,16 @@ html, body {
 }
 .fb-sheet.ok .fb-verdict { color: var(--ok); }
 .fb-sheet.no .fb-verdict { color: var(--no); }
+.fb-correct-lbl {
+  font: 700 13px/1.4 var(--bf);
+  color: var(--ok);
+  background: rgba(88,204,2,.1);
+  border: 1px solid rgba(88,204,2,.25);
+  border-radius: 8px;
+  padding: 6px 10px;
+  margin-bottom: 8px;
+  display: inline-block;
+}
 
 .fb-explain { font: 400 14px/1.6 var(--bf); color: rgba(255,255,255,.7); }
 
@@ -770,6 +826,14 @@ html, body {
 
 <!-- haptic overlay -->
 <div id="vhap"></div>
+
+<!-- onboard confirm overlay -->
+<div class="ob-confirm" id="ob-confirm">
+  <div class="ob-confirm-orb" id="ob-conf-ic">🌱</div>
+  <div class="ob-confirm-title" id="ob-conf-title">Starting from scratch!</div>
+  <div class="ob-confirm-sub" id="ob-conf-sub">Perfect. We'll take it one step at a time.</div>
+  <button class="ob-confirm-btn" id="ob-conf-btn">Let's go →</button>
+</div>
 
 <!-- game over -->
 <div id="gameover">
@@ -987,14 +1051,17 @@ function show(id, dir='forward') {
 const fbEl = document.getElementById('fb');
 function showFB(ok, explain, correctLabel) {
   fbEl.className = 'fb-sheet ' + (ok ? 'ok' : 'no');
-  document.getElementById('fb-verd').textContent = ok ? 'Correct!' : 'Not quite';
+  document.getElementById('fb-verd').textContent = ok ? 'Correct!' : 'Incorrect';
   const expEl = document.getElementById('fb-exp');
   if (!ok && correctLabel) {
-    expEl.innerHTML = '<strong style="color:#fff;display:block;margin-bottom:6px">✓ ' + correctLabel + '</strong>' + explain;
+    expEl.innerHTML = '<span class="fb-correct-lbl">✓ ' + correctLabel + '</span><br>' + explain;
   } else {
     expEl.textContent = explain;
   }
-  document.getElementById('fb-orb').textContent = ok ? '✓' : '✗';
+  const orbEl = document.getElementById('fb-orb');
+  orbEl.textContent = ok ? '✓' : '✗';
+  // re-trigger animation on wrong orb
+  if (!ok) { orbEl.style.animation='none'; void orbEl.offsetWidth; orbEl.style.animation=''; }
   haptic(ok ? 'ok' : 'no');
   void fbEl.offsetWidth;
   fbEl.classList.add('up');
@@ -1497,7 +1564,7 @@ function rHook(q, body) {
   btn.className = 'ls-act'; btn.textContent = 'Reading…';
   btn.addEventListener('click', () => { if (!btn.classList.contains('ready')) return; SFX.tap(); advance(); });
   body.appendChild(btn);
-  const DELAY = 2500;
+  const DELAY = 1500;
   setTimeout(() => { fill.style.transitionDuration = DELAY + 'ms'; fill.style.width = '100%'; }, 60);
   setTimeout(() => { btn.classList.add('ready'); btn.textContent = 'Got it →'; }, DELAY);
 }
@@ -1656,9 +1723,26 @@ function finishLesson() {
 }
 
 /* ═══════ BOOT ═══════ */
-document.getElementById('ob0').addEventListener('click', () => { SFX.tap(); load(); G.sn=0; goHome(); });
-document.getElementById('ob1').addEventListener('click', () => { SFX.tap(); load(); G.sn=1; goHome(); });
-document.getElementById('ob2').addEventListener('click', () => { SFX.tap(); load(); G.sn=3; goHome(); });
+const OB_CONFIRMS = [
+  { icon: '🌱', title: 'Starting from scratch!', sub: 'Perfect. We\'ll take it one step at a time — from zero to Bitcoin-fluent.' },
+  { icon: '🔥', title: 'You know the basics!', sub: 'We\'ll skip the intro and get straight into the good stuff.' },
+  { icon: '⚡', title: 'Advanced mode!', sub: 'Straight to wallets, keys, and Lightning. Let\'s go.' },
+];
+function showObConfirm(idx, sn) {
+  const cfg = OB_CONFIRMS[idx];
+  const overlay = document.getElementById('ob-confirm');
+  document.getElementById('ob-conf-ic').textContent = cfg.icon;
+  document.getElementById('ob-conf-title').textContent = cfg.title;
+  document.getElementById('ob-conf-sub').textContent = cfg.sub;
+  overlay.classList.add('show');
+  document.getElementById('ob-conf-btn').onclick = () => {
+    overlay.classList.remove('show');
+    load(); G.sn = sn; goHome();
+  };
+}
+document.getElementById('ob0').addEventListener('click', () => { SFX.tap(); showObConfirm(0, 0); });
+document.getElementById('ob1').addEventListener('click', () => { SFX.tap(); showObConfirm(1, 1); });
+document.getElementById('ob2').addEventListener('click', () => { SFX.tap(); showObConfirm(2, 3); });
 document.getElementById('ls-close').addEventListener('click', () => { SFX.tap(); hideFB(); goHome(); });
 document.getElementById('c-home').addEventListener('click', goHome);
 document.getElementById('go-retry').addEventListener('click', () => {
