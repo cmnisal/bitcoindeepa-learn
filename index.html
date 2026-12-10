@@ -229,9 +229,15 @@ html, body {
   display: flex; align-items: center; gap: 6px;
   background: var(--s2); border: 1px solid var(--bd);
   border-radius: 24px; padding: 7px 14px;
+  transition: border-color .2s, background .2s;
+}
+.hm-pill.active-str {
+  border-color: rgba(255,150,0,.5);
+  background: rgba(255,150,0,.1);
 }
 .hm-pill-lbl { font: 700 11px var(--bf); color: var(--t3); text-transform: uppercase; letter-spacing: 1px; }
 .hm-pill-val { font: 800 14px var(--hf); color: var(--btc); }
+.hm-pill.active-str .hm-pill-val { color: #FF9600; }
 
 .hm-scroll {
   flex: 1; overflow-y: auto; padding: 24px 24px calc(32px + var(--sb));
@@ -992,8 +998,9 @@ function tone(freq, dur, type='sine', vol=.2) {
 const SFX = {
   tap:    () => tone(500, .07),
   ok:     () => { tone(660,.1); setTimeout(()=>tone(880,.18),85); setTimeout(()=>tone(1100,.2),180); },
-  no:     () => tone(140, .45, 'sawtooth', .18),
-  fanfare:() => [523,659,784,1047].forEach((f,i) => setTimeout(()=>tone(f,.3,'sine',.25), i*95)),
+  no:     () => tone(180, .4, 'triangle', .12),
+  fanfare:() => [523,659,784,1047].forEach((f,i) => setTimeout(()=>tone(f,.3,'sine',.28), i*95)),
+  victory:() => { [523,659,784,1047,1319].forEach((f,i) => setTimeout(()=>tone(f,.35,'sine',.3), i*90)); setTimeout(()=>tone(1319,.6,'sine',.35),500); },
 };
 ['touchstart','pointerdown','keydown'].forEach(e =>
   document.addEventListener(e, ()=>{ try{ac()}catch(e){} }, {once:true})
@@ -1364,6 +1371,11 @@ function goHome() {
   load();
   document.getElementById('h-xp').textContent = G.xp;
   document.getElementById('h-str').textContent = G.str;
+  // flame colour on streak pill when streak >= 2
+  const strPill = document.querySelector('.hm-pill');
+  if (strPill) strPill.classList.toggle('active-str', G.str >= 2);
+  const strVal = document.getElementById('h-str');
+  if (strVal) strVal.textContent = (G.str >= 2 ? '🔥' : '') + G.str;
   buildPath();
   show('home', 'back');
 }
@@ -1704,7 +1716,7 @@ function finishLesson() {
   // streak is managed in save() based on date — do not increment here
   save(); confetti();
 
-  document.getElementById('c-praise').textContent = PRAISE[praiseIdx++ % PRAISE.length];
+  // praise set in finishLesson block above for normal; title always from lesson
   document.getElementById('c-title').textContent  = les.title;
   document.getElementById('c-sub').textContent    = les.ch;
   document.getElementById('c-xp').textContent     = '+' + earned;
@@ -1712,12 +1724,19 @@ function finishLesson() {
 
   const ni = LESSONS.findIndex((_, i) => !G.done.includes(i));
   const nb = document.getElementById('c-next');
-  if (ni >= 0) {
+  const allDone = ni < 0;
+  if (!allDone) {
     nb.textContent = 'Next Lesson';
     nb.onclick = () => { SFX.tap(); hideFB(); startLesson(ni); };
+    document.getElementById('c-praise').textContent = PRAISE[praiseIdx++ % PRAISE.length];
   } else {
-    nb.textContent = 'All Done!';
-    nb.onclick = goHome;
+    // All lessons complete — special celebration
+    SFX.victory();
+    nb.textContent = 'Start Over';
+    nb.onclick = () => { G.done=[]; G.sn=0; save(); goHome(); };
+    document.getElementById('c-praise').textContent = '🏆 Complete!';
+    document.getElementById('c-title').textContent  = 'You finished Bitcoin Deepa!';
+    document.getElementById('c-sub').textContent    = 'All 6 lessons done. You are now Bitcoin-fluent.';
   }
   show('cel');
 }
