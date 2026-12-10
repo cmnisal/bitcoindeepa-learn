@@ -965,13 +965,11 @@ function save() {
   const today = new Date().toDateString();
   const d = JSON.parse(localStorage.getItem('bd6')||'{}');
   const lastDay = d.lastDay || '';
-  let str = G.str;
   if (lastDay !== today) {
-    // first lesson completion today — increment daily streak
+    // first lesson completion today — compute streak
     const yesterday = new Date(Date.now()-86400000).toDateString();
-    str = (lastDay === yesterday) ? G.str : 1;
+    G.str = (lastDay === yesterday) ? G.str + 1 : 1;
   }
-  G.str = str;
   localStorage.setItem('bd6', JSON.stringify({xp:G.xp,str:G.str,done:G.done,lastDay:today}));
 }
 function load() { const d=JSON.parse(localStorage.getItem('bd6')||'{}'); G.xp=d.xp||0; G.str=d.str||0; G.done=d.done||[]; }
@@ -1010,9 +1008,9 @@ let praiseIdx = 0;
 const HOOK_LABELS = [
   '🇱🇰 Sri Lanka Story',
   '🇱🇰 Sri Lanka Story',
-  '📖 Did You Know?',
-  '🔑 Real Lesson',
-  '⚡ Lightning Fast',
+  '⛓️ How It Works',
+  '🔑 Your Keys, Your Coins',
+  '⚡ Speed & Cost',
   '🏆 Sri Lanka First',
 ];
 
@@ -1387,6 +1385,7 @@ function loseHeart() {
 }
 
 function startLesson(idx) {
+  const prevHearts = G.hearts;
   G.li = idx; G.qi = 0; G.lxp = 0; G.ans = false; G.hearts = MAX_HEARTS; G._streak = 0;
   hideFB();
   document.getElementById('ls-xpn').textContent = '0';
@@ -1394,6 +1393,14 @@ function startLesson(idx) {
   document.getElementById('ls-fill').style.width = '0%';
   document.getElementById('gameover').classList.remove('show');
   renderHearts();
+  // show hearts refill toast if starting a new lesson (not first lesson)
+  if (prevHearts !== undefined && prevHearts < MAX_HEARTS && idx > 0) {
+    const toast = document.createElement('div');
+    toast.style.cssText = 'position:fixed;top:calc(var(--si)+68px);left:50%;transform:translateX(-50%);z-index:500;background:#1a0a00;border:1.5px solid var(--btc);border-radius:40px;padding:10px 20px;font:700 13px var(--hf);color:var(--btc);white-space:nowrap;animation:fade-up .4s ease';
+    toast.textContent = '❤️❤️❤️ Hearts refilled!';
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 2200);
+  }
   renderQ();
   show('lesson');
 }
