@@ -1596,8 +1596,9 @@ function rMC(q, body) {
       const ok = i === q.c;
       wrap.querySelectorAll('.mc-opt').forEach((b, j) => {
         b.disabled = true;
-        if (j === q.c)       b.className = 'mc-opt correct';
+        if (j === q.c)         b.className = 'mc-opt correct';
         else if (b===btn&&!ok) b.className = 'mc-opt wrong';
+        else                   b.className = 'mc-opt dim';
       });
       scored(btn, ok);
     });
@@ -1636,7 +1637,7 @@ function rFill(q, body) {
   qType(body, 'Fill in the blank');
   const stem = document.createElement('div'); stem.className = 'fill-stem'; stem.textContent = q.q;
   body.appendChild(stem);
-  const isNum = /^[\d.]+$/.test(q.a);
+  const isNum = /^[\d.]+$/.test(q.a) && !(q.alt || []).some(a => /[a-z]/i.test(a));
   const inp = document.createElement('input');
   inp.type = 'text'; inp.className = 'fill-inp';
   inp.inputMode = isNum ? 'numeric' : 'text';
@@ -1666,7 +1667,13 @@ function rTap(q, body) {
   qType(body, 'Tap the correct answer');
   qStem(body, q.q);
   const wrap = document.createElement('div'); wrap.className = 'tap-wrap';
-  [...q.os].sort(() => Math.random()-.5).forEach(w => {
+  // Fisher-Yates shuffle so retry gives a genuinely different order
+  const tapOpts = [...q.os];
+  for (let i = tapOpts.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [tapOpts[i], tapOpts[j]] = [tapOpts[j], tapOpts[i]];
+  }
+  tapOpts.forEach(w => {
     const btn = document.createElement('button'); btn.className = 'tap-chip'; btn.textContent = w;
     btn.addEventListener('click', () => {
       if (G.ans) return; G.ans = true; SFX.tap();
