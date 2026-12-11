@@ -1620,8 +1620,9 @@ function rTF(q, body) {
       row.querySelectorAll('.tf-btn').forEach((b, bi) => {
         b.disabled = true;
         const bval = bi === 0; // first = TRUE
-        if (bval === q.a)      b.className = 'tf-btn correct';
-        else if (b===btn&&!ok) b.className = 'tf-btn wrong';
+        if (bval === q.a)           b.className = 'tf-btn correct';
+        else if (b === btn && !ok)  b.className = 'tf-btn wrong';
+        else                        b.className = 'tf-btn dim';
       });
       scored(btn, ok);
     });
@@ -1720,7 +1721,8 @@ function finishLesson() {
   // praise set in finishLesson block above for normal; title always from lesson
   document.getElementById('c-title').textContent  = les.title;
   document.getElementById('c-sub').textContent    = les.ch;
-  document.getElementById('c-xp').textContent     = '+' + earned;
+  const streakBonus = G._streak >= 3;
+  document.getElementById('c-xp').textContent     = '+' + earned + (streakBonus ? ' 🔥' : '');
   document.getElementById('c-str').textContent    = G.done.length;
 
   const ni = LESSONS.findIndex((_, i) => !G.done.includes(i));
