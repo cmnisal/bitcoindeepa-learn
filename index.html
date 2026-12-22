@@ -1531,7 +1531,7 @@ function qStem(body, txt) {
 function mkBtn(body, txt, ready, cb) {
   const b = document.createElement('button');
   b.className = 'ls-act' + (ready ? ' ready' : ''); b.textContent = txt;
-  if (ready) b.addEventListener('click', cb);
+  b.addEventListener('click', cb);
   body.appendChild(b); return b;
 }
 function scored(el, ok) {
