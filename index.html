@@ -900,7 +900,7 @@ html, body {
         </div>
       </button>
     </div>
-  </div>
+  </main>
 </div>
 
 <!-- ════ HOME ════ -->
@@ -926,22 +926,22 @@ html, body {
 <!-- ════ LESSON ════ -->
 <div class="scr" id="s-lesson">
   <div class="ls-hdr">
-    <button class="ls-close" id="ls-close">✕</button>
-    <div class="ls-prog">
+    <button class="ls-close" id="ls-close" type="button" aria-label="Exit lesson">✕</button>
+    <div class="ls-prog" role="progressbar" aria-label="Lesson progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
       <div class="ls-track"><div class="ls-fill" id="ls-fill"></div></div>
     </div>
-    <div class="ls-streak">Q <span id="ls-qctr">-</span></div>
-    <div class="ls-hearts" id="ls-hearts"></div>
-    <div class="ls-xp">XP <span id="ls-xpn">0</span></div>
+    <div class="ls-streak" aria-label="Question progress">Q <span id="ls-qctr">-</span></div>
+    <div class="ls-hearts" id="ls-hearts" role="status" aria-label="Hearts remaining"></div>
+    <div class="ls-xp" aria-label="Experience points">XP <span id="ls-xpn">0</span></div>
   </div>
-  <div class="ls-body" id="ls-body">
+  <main class="ls-body" id="ls-body" aria-live="polite">
     <div class="ls-spacer"></div>
   </div>
 </div>
 
 <!-- ════ CELEBRATE ════ -->
 <div class="scr" id="s-cel">
-  <div class="cel-inner">
+  <div class="cel-inner" role="region" aria-label="Lesson completion summary" tabindex="-1">
     <div class="cel-orb">
       <div class="cel-orb-glow"></div>
       <div class="cel-orb-core"></div>
@@ -1501,6 +1501,8 @@ function renderQ() {
   const interactiveDone  = LD().qs.slice(0, G.qi).filter(x=>x.t!=='hook'&&x.t!=='sum').length;
   const pct = interactiveTotal > 0 ? interactiveDone / interactiveTotal * 100 : G.qi / LD().qs.length * 100;
   document.getElementById('ls-fill').style.width = pct + '%';
+  const prog = document.querySelector('.ls-prog');
+  if (prog) { prog.setAttribute('aria-valuenow', Math.round(pct)); prog.setAttribute('aria-valuetext', `${Math.round(pct)}% complete`); }
   G.ans = false;
 
   // update question counter (only count interactive questions)
