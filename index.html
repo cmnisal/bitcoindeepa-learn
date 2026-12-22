@@ -834,7 +834,7 @@ html, body {
 <div id="vhap"></div>
 
 <!-- onboard confirm overlay -->
-<div class="ob-confirm" id="ob-confirm">
+<div class="ob-confirm" id="ob-confirm" role="dialog" aria-modal="true" aria-labelledby="ob-conf-title" aria-describedby="ob-conf-sub">
   <div class="ob-confirm-orb" id="ob-conf-ic">🌱</div>
   <div class="ob-confirm-title" id="ob-conf-title">Starting from scratch!</div>
   <div class="ob-confirm-sub" id="ob-conf-sub">Perfect. We'll take it one step at a time.</div>
@@ -850,9 +850,9 @@ html, body {
 </div>
 
 <!-- feedback sheet (global, stays outside screens) -->
-<div class="fb-sheet" id="fb">
+<div class="fb-sheet" id="fb" role="dialog" aria-modal="true" aria-labelledby="fb-verd" aria-describedby="fb-exp">
   <div class="fb-top">
-    <div class="fb-orb" id="fb-orb"></div>
+    <div class="fb-orb" id="fb-orb" aria-hidden="true"></div>
     <div class="fb-body">
       <div class="fb-verdict" id="fb-verd"></div>
       <div class="fb-explain" id="fb-exp"></div>
@@ -872,8 +872,8 @@ html, body {
       <div class="ob-orb-wing r"></div>
       <div class="ob-orb-core"></div>
     </div>
-    <div class="ob-title">Bitcoin Deepa</div>
-    <div class="ob-sub">Learn Bitcoin in 5 minutes a day.<br>Sri Lanka's fastest-growing Bitcoin community.</div>
+    <div class="ob-title" id="ob-title">Bitcoin Deepa</div>
+    <div class="ob-sub" aria-describedby="ob-title">Learn Bitcoin in 5 minutes a day.<br>Sri Lanka's fastest-growing Bitcoin community.</div>
   </div>
   <div class="ob-sheet">
     <div class="ob-sheet-lbl">How much do you know?</div>
@@ -1059,6 +1059,7 @@ const fbEl = document.getElementById('fb');
 function showFB(ok, explain, correctLabel) {
   fbEl.className = 'fb-sheet ' + (ok ? 'ok' : 'no');
   document.getElementById('fb-verd').textContent = ok ? 'Correct!' : 'Incorrect';
+  document.getElementById('fb-cta').focus({preventScroll:true});
   const expEl = document.getElementById('fb-exp');
   if (!ok && correctLabel) {
     expEl.innerHTML = '<span class="fb-correct-lbl">✓ ' + correctLabel + '</span><br>' + explain;
