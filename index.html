@@ -1447,6 +1447,7 @@ function renderHearts() {
   for (let i = 0; i < MAX_HEARTS; i++) {
     const h = document.createElement('div');
     h.className = 'heart' + (i >= G.hearts ? ' lost' : '');
+    h.setAttribute('aria-hidden', 'true');
     wrap.appendChild(h);
   }
 }
@@ -1461,7 +1462,11 @@ function loseHeart() {
     setTimeout(() => { target.classList.remove('shake-out'); target.classList.add('lost'); }, 400);
   }
   if (G.hearts === 0) {
-    setTimeout(() => document.getElementById('gameover').classList.add('show'), 700);
+    setTimeout(() => {
+      const over = document.getElementById('gameover');
+      over.classList.add('show');
+      document.getElementById('go-retry').focus({preventScroll:true});
+    }, 700);
   }
 }
 
