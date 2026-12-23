@@ -842,11 +842,11 @@ html, body {
 </div>
 
 <!-- game over -->
-<div id="gameover">
-  <div class="go-title">Out of hearts</div>
-  <div class="go-sub">You ran out of hearts. Try again — the content is worth it.</div>
-  <button class="go-btn" id="go-retry">Try again</button>
-  <button class="go-btn2" id="go-home">Back to home</button>
+<div id="gameover" role="dialog" aria-modal="true" aria-labelledby="go-title" aria-describedby="go-sub">
+  <div class="go-title" id="go-title">Out of hearts</div>
+  <div class="go-sub" id="go-sub">You ran out of hearts. Try again — the content is worth it.</div>
+  <button class="go-btn" id="go-retry" aria-label="Retry this lesson with full hearts">Try again</button>
+  <button class="go-btn2" id="go-home" aria-label="Return to the Bitcoin Deepa home screen">Back to home</button>
 </div>
 
 <!-- feedback sheet (global, stays outside screens) -->
@@ -942,7 +942,7 @@ html, body {
 <!-- ════ CELEBRATE ════ -->
 <div class="scr" id="s-cel">
   <div class="cel-inner" role="region" aria-label="Lesson completion summary" tabindex="-1">
-    <div class="cel-orb">
+    <div class="cel-orb" aria-hidden="true">
       <div class="cel-orb-glow"></div>
       <div class="cel-orb-core"></div>
     </div>
