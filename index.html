@@ -835,10 +835,10 @@ html, body {
 
 <!-- onboard confirm overlay -->
 <div class="ob-confirm" id="ob-confirm" role="dialog" aria-modal="true" aria-labelledby="ob-conf-title" aria-describedby="ob-conf-sub">
-  <div class="ob-confirm-orb" id="ob-conf-ic">🌱</div>
+  <div class="ob-confirm-orb" id="ob-conf-ic" aria-hidden="true">🌱</div>
   <div class="ob-confirm-title" id="ob-conf-title">Starting from scratch!</div>
   <div class="ob-confirm-sub" id="ob-conf-sub">Perfect. We'll take it one step at a time.</div>
-  <button class="ob-confirm-btn" id="ob-conf-btn">Let's go →</button>
+  <button class="ob-confirm-btn" id="ob-conf-btn" type="button" aria-label="Confirm and start this lesson">Let's go →</button>
 </div>
 
 <!-- game over -->
@@ -858,7 +858,7 @@ html, body {
       <div class="fb-explain" id="fb-exp"></div>
     </div>
   </div>
-  <button class="fb-cta" id="fb-cta">Continue</button>
+  <button class="fb-cta" id="fb-cta" type="button" aria-label="Continue to the next question">Continue</button>
 </div>
 
 <!-- ════ ONBOARD ════ -->
