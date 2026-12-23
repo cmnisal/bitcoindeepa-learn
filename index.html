@@ -908,17 +908,17 @@ html, body {
   <div class="hm-nav">
     <div class="hm-logo">Bitcoin Deepa</div>
     <div class="hm-pills">
-      <div class="hm-pill">
-        <span class="hm-pill-lbl">Streak</span>
+      <div class="hm-pill" role="status" aria-labelledby="h-str-lbl">
+        <span class="hm-pill-lbl" id="h-str-lbl">Streak</span>
         <span class="hm-pill-val" id="h-str">0</span>
       </div>
-      <div class="hm-pill">
-        <span class="hm-pill-lbl">XP</span>
+      <div class="hm-pill" role="status" aria-labelledby="h-xp-lbl">
+        <span class="hm-pill-lbl" id="h-xp-lbl">XP</span>
         <span class="hm-pill-val" id="h-xp">0</span>
       </div>
     </div>
   </div>
-  <div class="hm-scroll">
+  <div class="hm-scroll" role="region" aria-label="Bitcoin Deepa lesson path" tabindex="0">
     <div id="hm-path"></div>
   </div>
 </div>
@@ -1496,6 +1496,7 @@ function renderQ() {
   }
 
   const q = Q();
+  document.getElementById('ls-body').focus({preventScroll:true});
   // progress bar: count only interactive questions (not hook/sum)
   const interactiveTotal = LD().qs.filter(x=>x.t!=='hook'&&x.t!=='sum').length;
   const interactiveDone  = LD().qs.slice(0, G.qi).filter(x=>x.t!=='hook'&&x.t!=='sum').length;
