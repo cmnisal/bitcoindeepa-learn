@@ -826,6 +826,9 @@ html, body {
   transition: all .1s;
 }
 .cel-btn2:active { background: var(--s3); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+}
 </style>
 </head>
 <body>
@@ -918,8 +921,8 @@ html, body {
       </div>
     </div>
   </div>
-  <div class="hm-scroll" role="region" aria-label="Bitcoin Deepa lesson path" tabindex="0">
-    <div id="hm-path"></div>
+  <div class="hm-scroll" role="region" aria-label="Bitcoin Deepa lesson path" tabindex="0" aria-describedby="path-hint">
+    <div id="hm-path"></div><span id="path-hint" class="sr-only">Swipe or use arrow keys to explore lessons.</span>
   </div>
 </div>
 
