@@ -37,6 +37,10 @@
   --heart-empty: #333;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 3px solid var(--btc-lt); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
 html, body {
   height: 100%; width: 100%;
   background: var(--bg);
@@ -378,6 +382,8 @@ html, body {
   font: 800 13px var(--hf); color: var(--btc);
   min-width: 56px; text-align: right; flex-shrink: 0;
 }
+.ls-sound { width:32px; height:32px; flex-shrink:0; border:1px solid var(--bd); border-radius:50%; background:var(--s2); color:var(--t2); cursor:pointer; font-size:14px; }
+.ls-sound.off { opacity:.5; }
 @keyframes xp-bump {
   0%  { transform: scale(1); }
   50% { transform: scale(1.5); color: var(--btc-lt); }
@@ -826,9 +832,6 @@ html, body {
   transition: all .1s;
 }
 .cel-btn2:active { background: var(--s3); }
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
-}
 </style>
 </head>
 <body>
@@ -837,27 +840,27 @@ html, body {
 <div id="vhap"></div>
 
 <!-- onboard confirm overlay -->
-<div class="ob-confirm" id="ob-confirm" role="dialog" aria-modal="true" aria-labelledby="ob-conf-title" aria-describedby="ob-conf-sub">
-  <div class="ob-confirm-orb" id="ob-conf-ic" aria-hidden="true">🌱</div>
+<div class="ob-confirm" id="ob-confirm">
+  <div class="ob-confirm-orb" id="ob-conf-ic">🌱</div>
   <div class="ob-confirm-title" id="ob-conf-title">Starting from scratch!</div>
   <div class="ob-confirm-sub" id="ob-conf-sub">Perfect. We'll take it one step at a time.</div>
   <button class="ob-confirm-btn" id="ob-conf-btn" type="button" aria-label="Confirm and start this lesson">Let's go →</button>
 </div>
 
 <!-- game over -->
-<div id="gameover" role="dialog" aria-modal="true" aria-labelledby="go-title" aria-describedby="go-sub">
-  <div class="go-title" id="go-title">Out of hearts</div>
-  <div class="go-sub" id="go-sub">You ran out of hearts. Try again — the content is worth it.</div>
-  <button class="go-btn" id="go-retry" aria-label="Retry this lesson with full hearts">Try again</button>
-  <button class="go-btn2" id="go-home" aria-label="Return to the Bitcoin Deepa home screen">Back to home</button>
+<div id="gameover">
+  <div class="go-title">Out of hearts</div>
+  <div class="go-sub">You ran out of hearts. Try again — the content is worth it.</div>
+  <button class="go-btn" id="go-retry" type="button" aria-label="Try this lesson again">Try again</button>
+  <button class="go-btn2" id="go-home" type="button" aria-label="Return to the Bitcoin Deepa home screen">Back to home</button>
 </div>
 
 <!-- feedback sheet (global, stays outside screens) -->
 <div class="fb-sheet" id="fb" role="dialog" aria-modal="true" aria-labelledby="fb-verd" aria-describedby="fb-exp">
   <div class="fb-top">
-    <div class="fb-orb" id="fb-orb" aria-hidden="true"></div>
+    <div class="fb-orb" id="fb-orb"></div>
     <div class="fb-body">
-      <div class="fb-verdict" id="fb-verd"></div>
+      <div class="fb-verdict" id="fb-verd" role="status"></div>
       <div class="fb-explain" id="fb-exp"></div>
     </div>
   </div>
@@ -866,8 +869,8 @@ html, body {
 
 <!-- ════ ONBOARD ════ -->
 <div class="scr on" id="s-ob">
-  <div class="ob-top">
-    <div class="ob-orb">
+  <div class="ob-top" aria-labelledby="ob-title" aria-describedby="ob-sub">
+    <div class="ob-orb" aria-hidden="true">
       <div class="ob-orb-ring"></div>
       <div class="ob-orb-ring"></div>
       <div class="ob-orb-ring"></div>
@@ -879,23 +882,24 @@ html, body {
     <div class="ob-sub" id="ob-sub">Learn Bitcoin in 5 minutes a day.<br>Sri Lanka's fastest-growing Bitcoin community.</div>
   </div>
   <div class="ob-sheet">
-    <div class="ob-sheet-lbl">How much do you know?</div>
+    <div class="ob-sheet-lbl" id="ob-knowledge-label" role="heading" aria-level="2">How much do you know?</div>
+    <p class="sr-only" id="ob-choice-hint">Choose a starting level to personalize your lesson path.</p>
     <div class="ob-opts">
-      <button class="ob-opt" id="ob0" aria-label="Start from the very beginning">
+      <button class="ob-opt" id="ob0" type="button" aria-describedby="ob-choice-hint" aria-label="Start from the very beginning">
         <div class="ob-opt-ic">🌱</div>
         <div class="ob-opt-txt">
           <span class="ob-opt-title">Nothing at all</span>
           <span class="ob-opt-sub">Start from the very beginning</span>
         </div>
       </button>
-      <button class="ob-opt" id="ob1" aria-label="Skip the basics; I know a little about Bitcoin">
+      <button class="ob-opt" id="ob1" type="button" aria-describedby="ob-choice-hint" aria-label="Skip the basics; I know a little about Bitcoin">
         <div class="ob-opt-ic">🔥</div>
         <div class="ob-opt-txt">
           <span class="ob-opt-title">I know a little</span>
           <span class="ob-opt-sub">Skip the basics</span>
         </div>
       </button>
-      <button class="ob-opt" id="ob2" aria-label="Go straight to advanced lessons; I know Bitcoin well">
+      <button class="ob-opt" id="ob2" type="button" aria-describedby="ob-choice-hint" aria-label="Go straight to advanced lessons; I know Bitcoin well">
         <div class="ob-opt-ic">⚡</div>
         <div class="ob-opt-txt">
           <span class="ob-opt-title">I know Bitcoin well</span>
@@ -903,7 +907,7 @@ html, body {
         </div>
       </button>
     </div>
-  </main>
+  </div>
 </div>
 
 <!-- ════ HOME ════ -->
@@ -921,31 +925,32 @@ html, body {
       </div>
     </div>
   </div>
-  <div class="hm-scroll" role="region" aria-label="Bitcoin Deepa lesson path" tabindex="0" aria-describedby="path-hint">
-    <div id="hm-path"></div><span id="path-hint" class="sr-only">Swipe or use arrow keys to explore lessons.</span>
+  <div class="hm-scroll" role="region" aria-label="Bitcoin Deepa lesson path" tabindex="0">
+    <div id="hm-path"></div>
   </div>
 </div>
 
 <!-- ════ LESSON ════ -->
 <div class="scr" id="s-lesson">
   <div class="ls-hdr">
-    <button class="ls-close" id="ls-close" type="button" aria-label="Exit lesson">✕</button>
+    <button class="ls-close" id="ls-close" type="button" aria-label="Exit lesson" title="Exit lesson">✕</button>
     <div class="ls-prog" role="progressbar" aria-label="Lesson progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
       <div class="ls-track"><div class="ls-fill" id="ls-fill"></div></div>
     </div>
-    <div class="ls-streak" aria-label="Question progress">Q <span id="ls-qctr">-</span></div>
-    <div class="ls-hearts" id="ls-hearts" role="status" aria-label="Hearts remaining"></div>
-    <div class="ls-xp" aria-label="Experience points">XP <span id="ls-xpn">0</span></div>
+    <div class="ls-streak" role="status" aria-label="Question progress" aria-live="polite">Q <span id="ls-qctr">-</span></div>
+    <div class="ls-hearts" id="ls-hearts" role="status" aria-label="Hearts remaining" aria-live="polite"></div>
+    <div class="ls-xp" role="status" aria-label="Experience points" aria-live="polite">XP <span id="ls-xpn">0</span></div>
+    <button class="ls-sound" id="ls-sound" type="button" aria-label="Mute sound" aria-pressed="true" title="Mute sound">🔊</button>
   </div>
-  <main class="ls-body" id="ls-body" aria-live="polite">
+  <main class="ls-body" id="ls-body" aria-live="polite" aria-atomic="false">
     <div class="ls-spacer"></div>
-  </div>
+  </main>
 </div>
 
 <!-- ════ CELEBRATE ════ -->
 <div class="scr" id="s-cel">
   <div class="cel-inner" role="region" aria-label="Lesson completion summary" tabindex="-1">
-    <div class="cel-orb" aria-hidden="true">
+    <div class="cel-orb">
       <div class="cel-orb-glow"></div>
       <div class="cel-orb-core"></div>
     </div>
@@ -962,8 +967,8 @@ html, body {
         <div class="cel-stat-lbl">Lessons Done</div>
       </div>
     </div>
-    <button class="cel-btn" id="c-next" aria-label="Continue to the next lesson">Next Lesson</button>
-    <button class="cel-btn2" id="c-home" aria-label="Return to the Bitcoin Deepa home screen">Back to Home</button>
+    <button class="cel-btn" id="c-next" type="button" aria-label="Continue to the next lesson">Next Lesson</button>
+    <button class="cel-btn2" id="c-home" type="button" aria-label="Return to the Bitcoin Deepa home screen">Back to Home</button>
   </div>
 </div>
 
@@ -971,6 +976,7 @@ html, body {
 /* ═══════ STATE ═══════ */
 const G = { xp:0, str:0, done:[], li:0, qi:0, lxp:0, ans:false, sn:0, hearts:0 };
 const MAX_HEARTS = 3;
+let soundOn = localStorage.getItem('bd-sound') !== 'off';
 
 /* ═══════ HAPTIC ═══════ */
 function haptic(type) {
@@ -999,11 +1005,11 @@ function tone(freq, dur, type='sine', vol=.2) {
   } catch(e){}
 }
 const SFX = {
-  tap:    () => tone(500, .07),
-  ok:     () => { tone(660,.1); setTimeout(()=>tone(880,.18),85); setTimeout(()=>tone(1100,.2),180); },
-  no:     () => tone(180, .4, 'triangle', .12),
-  fanfare:() => [523,659,784,1047].forEach((f,i) => setTimeout(()=>tone(f,.3,'sine',.28), i*95)),
-  victory:() => { [523,659,784,1047,1319].forEach((f,i) => setTimeout(()=>tone(f,.35,'sine',.3), i*90)); setTimeout(()=>tone(1319,.6,'sine',.35),500); },
+  tap:    () => soundOn && tone(500, .07),
+  ok:     () => soundOn && (tone(660,.1), setTimeout(()=>tone(880,.18),85), setTimeout(()=>tone(1100,.2),180)),
+  no:     () => soundOn && tone(180, .4, 'triangle', .12),
+  fanfare:() => soundOn && [523,659,784,1047].forEach((f,i) => setTimeout(()=>tone(f,.3,'sine',.28), i*95)),
+  victory:() => soundOn && ([523,659,784,1047,1319].forEach((f,i) => setTimeout(()=>tone(f,.35,'sine',.3), i*90)), setTimeout(()=>tone(1319,.6,'sine',.35),500)),
 };
 ['touchstart','pointerdown','keydown'].forEach(e =>
   document.addEventListener(e, ()=>{ try{ac()}catch(e){} }, {once:true})
@@ -1062,7 +1068,6 @@ const fbEl = document.getElementById('fb');
 function showFB(ok, explain, correctLabel) {
   fbEl.className = 'fb-sheet ' + (ok ? 'ok' : 'no');
   document.getElementById('fb-verd').textContent = ok ? 'Correct!' : 'Incorrect';
-  document.getElementById('fb-cta').focus({preventScroll:true});
   const expEl = document.getElementById('fb-exp');
   if (!ok && correctLabel) {
     expEl.innerHTML = '<span class="fb-correct-lbl">✓ ' + correctLabel + '</span><br>' + explain;
@@ -1070,15 +1075,21 @@ function showFB(ok, explain, correctLabel) {
     expEl.textContent = explain;
   }
   const orbEl = document.getElementById('fb-orb');
+  orbEl.setAttribute('aria-hidden', 'true');
   orbEl.textContent = ok ? '✓' : '✗';
   // re-trigger animation on wrong orb
   if (!ok) { orbEl.style.animation='none'; void orbEl.offsetWidth; orbEl.style.animation=''; }
   haptic(ok ? 'ok' : 'no');
   void fbEl.offsetWidth;
   fbEl.classList.add('up');
+  document.getElementById('fb-cta').focus({preventScroll:true});
 }
 function hideFB() { fbEl.classList.remove('up'); }
 document.getElementById('fb-cta').addEventListener('click', () => { SFX.tap(); hideFB(); advance(); });
+const soundBtn = document.getElementById('ls-sound');
+function renderSound() { soundBtn.textContent = soundOn ? '🔊' : '🔇'; soundBtn.classList.toggle('off', !soundOn); soundBtn.setAttribute('aria-label', soundOn ? 'Mute sound' : 'Enable sound'); soundBtn.setAttribute('aria-pressed', String(soundOn)); }
+soundBtn.addEventListener('click', () => { soundOn = !soundOn; localStorage.setItem('bd-sound', soundOn ? 'on' : 'off'); renderSound(); if (soundOn) SFX.tap(); });
+renderSound();
 
 /* ═══════ COURSE DATA ═══════ */
 const PRAISE = ['Brilliant!','Perfect!','Excellent!','Outstanding!','You got it!','Superb!'];
@@ -1587,6 +1598,7 @@ function rHook(q, body) {
   body.appendChild(card);
   const btn = document.createElement('button');
   btn.className = 'ls-act'; btn.textContent = 'Reading…';
+  btn.setAttribute('aria-label', 'Continue after reading the lesson introduction');
   btn.addEventListener('click', () => { if (!btn.classList.contains('ready')) return; SFX.tap(); advance(); });
   body.appendChild(btn);
   const DELAY = 3000;
@@ -1602,6 +1614,7 @@ function rMC(q, body) {
   ['A','B','C','D'].forEach((lt, i) => {
     if (!q.os[i]) return;
     const btn = document.createElement('button'); btn.className = 'mc-opt';
+    btn.setAttribute('aria-label', `${lt}: ${q.os[i].l}`);
     btn.innerHTML = `<div class="mc-badge">${lt}</div><div class="mc-txt"><span class="mc-main">${q.os[i].l}</span>${q.os[i].h ? `<span class="mc-hint">${q.os[i].h}</span>` : ''}</div>`;
     btn.addEventListener('click', () => {
       if (G.ans) return; G.ans = true; SFX.tap();
@@ -1626,6 +1639,7 @@ function rTF(q, body) {
   const row = document.createElement('div'); row.className = 'tf-row';
   [[true,'T','TRUE'],[false,'F','FALSE']].forEach(([val, ic, lbl]) => {
     const btn = document.createElement('button'); btn.className = 'tf-btn';
+    btn.setAttribute('aria-label', lbl);
     btn.innerHTML = `<div class="tf-ic">${ic}</div><span class="tf-word">${lbl}</span>`;
     btn.addEventListener('click', () => {
       if (G.ans) return; G.ans = true; SFX.tap();
@@ -1655,16 +1669,20 @@ function rFill(q, body) {
   inp.inputMode = isNum ? 'numeric' : 'text';
   inp.enterKeyHint = 'done';
   inp.placeholder = q.ph || '';
+  inp.setAttribute('aria-label', q.q.replace(/___/g, 'blank'));
+  inp.setAttribute('aria-describedby', 'fill-hint');
   inp.autocomplete = 'off'; inp.autocorrect = 'off';
   inp.autocapitalize = 'off'; inp.spellcheck = false;
   body.appendChild(inp);
+  const hint = document.createElement('span'); hint.id = 'fill-hint'; hint.className = 'sr-only'; hint.textContent = 'Type your answer, then press Check or Enter to submit.';
+  body.appendChild(hint);
 
   const btn = mkBtn(body, 'Check', false, () => {
     if (G.ans) return; G.ans = true;
     const val = inp.value.trim().toLowerCase();
     const ok = val === q.a.toLowerCase() || (q.alt || []).some(a => val === a.toLowerCase());
     inp.className = 'fill-inp ' + (ok ? 'correct' : 'wrong');
-    if (!ok) setTimeout(() => { inp.value = q.a; }, 500);
+    if (!ok) setTimeout(() => { inp.value = q.a; inp.setAttribute('aria-label', `Correct answer: ${q.a}`); }, 500);
     inp.disabled = true; btn.remove();
     scored(inp, ok);
   });
@@ -1687,6 +1705,7 @@ function rTap(q, body) {
   }
   tapOpts.forEach(w => {
     const btn = document.createElement('button'); btn.className = 'tap-chip'; btn.textContent = w;
+    btn.setAttribute('aria-label', `Answer: ${w}`);
     btn.addEventListener('click', () => {
       if (G.ans) return; G.ans = true; SFX.tap();
       const ok = w === q.c;
@@ -1713,7 +1732,7 @@ function rSum(q, body) {
   body.appendChild(prog);
   const card = document.createElement('div'); card.className = 'sum-card';
   card.innerHTML = `
-    <div class="sum-orb">${q.icon}</div>
+    <div class="sum-orb" aria-hidden="true">${q.icon}</div>
     <div class="sum-eyebrow">Key Takeaway</div>
     <div class="sum-txt">${q.txt.replace(/\n/g,'<br>')}</div>
   `;
@@ -1739,6 +1758,7 @@ function finishLesson() {
 
   // praise set in finishLesson block above for normal; title always from lesson
   document.getElementById('c-title').textContent  = les.title;
+  document.querySelector('.cel-inner').focus({preventScroll:true});
   document.getElementById('c-sub').textContent    = les.ch;
   const streakBonus = G._streak >= 3;
   document.getElementById('c-xp').textContent     = '+' + earned + (streakBonus ? ' 🔥' : '');
@@ -1776,6 +1796,7 @@ function showObConfirm(idx, sn) {
   document.getElementById('ob-conf-title').textContent = cfg.title;
   document.getElementById('ob-conf-sub').textContent = cfg.sub;
   overlay.classList.add('show');
+  document.getElementById('ob-conf-btn').focus({preventScroll:true});
   document.getElementById('ob-conf-btn').onclick = () => {
     overlay.classList.remove('show');
     load(); G.sn = sn; goHome();
